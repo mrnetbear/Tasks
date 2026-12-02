@@ -65,15 +65,17 @@ for ns in host1 leaf1 leaf2 host2; do
 done
 #------------------------------------------------
 
-# 11. Шлюзы по умолчанию на хостах
+#-------------setting-gateway-on-hosts-------------
 ip netns exec host1 ip route add default via 10.0.10.1
 ip netns exec host2 ip route add default via 10.0.20.1
+#--------------------------------------------------
 
-# 12. Включаем маршрутизацию на leaf
+#-------------setting-routing-on-leafs-------------
 ip netns exec leaf1 sysctl -w net.ipv4.ip_forward=1
 ip netns exec leaf2 sysctl -w net.ipv4.ip_forward=1
+#--------------------------------------------------
 
-# 13. Настройка FRR: отдельный каталог для каждого leaf
+#-------------setting-FRR-------------
 for ns in leaf1 leaf2; do
     mkdir -p /etc/frr/$ns
     cp frr/$ns/frr.conf /etc/frr/$ns/frr.conf
@@ -82,5 +84,6 @@ for ns in leaf1 leaf2; do
     chown -R frr:frr /etc/frr/$ns
     /usr/lib/frr/frrinit.sh start $ns
 done
+#-------------------------------------
 
 echo "Ready! Check ip netns exec host1 ping 10.0.20.10"
